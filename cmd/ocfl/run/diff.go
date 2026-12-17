@@ -4,28 +4,19 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io/fs"
 
 	"github.com/srerickson/ocfl-go"
 	"github.com/srerickson/ocfl-tools/cmd/ocfl/internal/diff"
 )
 
 type DiffCmd struct {
-	ID string `name:"id" short:"i" optional:"" help:"The id for object to diff"`
-	Vs []int  `name:"versions" short:"v" default:"-1,0" help:"Object versions to compare, separated by commas. 0 refers to HEAD, negative numbers match versions before HEAD."`
+	objectFlags
+	Vs []int `name:"versions" short:"v" default:"-1,0" help:"Object versions to compare, separated by commas. 0 refers to HEAD, negative numbers match versions before HEAD."`
 }
 
 func (cmd *DiffCmd) Run(ctx context.Context, env *cmdEnv) error {
-	root, err := env.getRoot(ctx)
+	obj, err := cmd.open(ctx, env, ocfl.ObjectMustExist())
 	if err != nil {
-		return err
-	}
-	obj, err := root.NewObject(ctx, cmd.ID)
-	if err != nil {
-		return fmt.Errorf("reading object id: %q: %w", cmd.ID, err)
-	}
-	if !obj.Exists() {
-		err := fmt.Errorf("object %q not found at root path %s: %w", cmd.ID, obj.Path(), fs.ErrNotExist)
 		return err
 	}
 	var v1, v2 int
